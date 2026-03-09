@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>2048</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="heading">
+                <h1 class="title">2048</h1>
+                <div class="scores-container">
+                    <div class="score-container">
+                        <div class="score-title">SCORE</div>
+                        <div id="score">0</div>
+                        <div id="score-addition" class="score-addition"></div>
+                    </div>
+                    <div class="best-container">
+                        <div class="score-title">BEST</div>
+                        <div id="best-score">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="above-game">
+                <p class="game-intro">Une los números y llega a la casilla <strong>2048!</strong></p>
+                <button class="restart-btn" id="restart-btn">Nuevo Juego</button>
+            </div>
+        </header>
+
+        <main class="game-container">
+            <div class="game-message" id="game-message">
+                <p id="game-message-text">Game Over!</p>
+                <div class="lower">
+                    <button class="retry-button" id="retry-btn">Inténtalo de nuevo</button>
+                </div>
+            </div>
+
+            <div class="grid-container">
+                <div class="grid-row">
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                </div>
+                <div class="grid-row">
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                </div>
+                <div class="grid-row">
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                </div>
+                <div class="grid-row">
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                </div>
+            </div>
+
+            <div class="tile-container" id="tile-container">
+                <!-- Los tiles se agregan dinámicamente aquí con JavaScript -->
+            </div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
