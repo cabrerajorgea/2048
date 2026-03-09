@@ -1,3 +1,19 @@
+const EMOJI_MAP = {
+    2: "🍒",
+    4: "🍓",
+    8: "🍇",
+    16: "🍊",
+    32: "🍋",
+    64: "🍎",
+    128: "🍐",
+    256: "🍑",
+    512: "🍍",
+    1024: "🍈",
+    2048: "🍉",
+    4096: "🌟",
+    8192: "👑"
+};
+
 class Tile {
     constructor(val, x, y) {
         this.value = val;
@@ -6,19 +22,19 @@ class Tile {
         this.element = document.createElement('div');
         this.element.classList.add('tile', 'tile-new');
         this.element.dataset.value = this.value;
-        this.element.textContent = this.value;
+        this.element.textContent = EMOJI_MAP[this.value] || this.value;
         this.updatePosition();
     }
-    
+
     updatePosition() {
         this.element.style.setProperty('--col', this.x);
         this.element.style.setProperty('--row', this.y);
     }
-    
+
     updateValue(newVal) {
         this.value = newVal;
         this.element.dataset.value = this.value;
-        this.element.textContent = this.value;
+        this.element.textContent = EMOJI_MAP[this.value] || this.value;
         this.element.classList.remove('tile-new', 'tile-merged');
         // trigger reflow
         void this.element.offsetWidth;
@@ -52,11 +68,11 @@ class Game2048 {
 
         document.getElementById('restart-btn').addEventListener('click', () => this.restart());
         document.getElementById('retry-btn').addEventListener('click', () => this.restart());
-        
+
         // Let's debounce handleInput to avoid double slides before transitions finish
         this.isMoving = false;
         document.addEventListener('keydown', this.handleInput.bind(this));
-        
+
         this.setupTouchEvents();
 
         this.restart();
@@ -65,22 +81,22 @@ class Game2048 {
     setupTouchEvents() {
         let touchStartX = 0;
         let touchStartY = 0;
-        
+
         document.addEventListener('touchstart', (e) => {
             touchStartX = e.touches[0].clientX;
             touchStartY = e.touches[0].clientY;
-        }, {passive: false});
-        
+        }, { passive: false });
+
         document.addEventListener('touchend', (e) => {
             if (this.isMoving || this.gameOver || (this.gameWon && !this.keepPlaying)) return;
-            
+
             const touchEndX = e.changedTouches[0].clientX;
             const touchEndY = e.changedTouches[0].clientY;
             const dx = touchEndX - touchStartX;
             const dy = touchEndY - touchStartY;
             const absDx = Math.abs(dx);
             const absDy = Math.abs(dy);
-            
+
             if (Math.max(absDx, absDy) > 30) {
                 if (absDx > absDy) {
                     if (dx > 0) this.move('right');
@@ -94,8 +110,8 @@ class Game2048 {
 
         // Prevent default scrolling on game container
         const gameContainer = document.querySelector('.game-container');
-        if(gameContainer) {
-            gameContainer.addEventListener('touchmove', (e) => e.preventDefault(), {passive: false});
+        if (gameContainer) {
+            gameContainer.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
         }
     }
 
@@ -107,10 +123,10 @@ class Game2048 {
         this.gameOver = false;
         this.gameWon = false;
         this.keepPlaying = false;
-        
+
         this.messageElem.classList.remove('active', 'game-won');
         this.updateScore(0);
-        
+
         this.addRandomTile();
         this.addRandomTile();
     }
@@ -120,7 +136,7 @@ class Game2048 {
         for (let r = 0; r < this.gridSize; r++) {
             for (let c = 0; c < this.gridSize; c++) {
                 if (!this.grid[r][c]) {
-                    emptyCells.push({r, c});
+                    emptyCells.push({ r, c });
                 }
             }
         }
@@ -136,7 +152,7 @@ class Game2048 {
 
     handleInput(e) {
         if (this.isMoving || this.gameOver || (this.gameWon && !this.keepPlaying)) return;
-        
+
         let moved = false;
         switch (e.key) {
             case 'ArrowUp':
@@ -156,7 +172,7 @@ class Game2048 {
                 moved = this.move('right');
                 break;
         }
-        
+
         if (moved) {
             e.preventDefault();
         }
@@ -195,7 +211,7 @@ class Game2048 {
             for (let c = 0; c < this.gridSize; c++) {
                 if (this.grid[r][c]) {
                     this.grid[r][c].element.classList.remove('tile-new', 'tile-merged');
-                    this.grid[r][c].mergedFrom = null; 
+                    this.grid[r][c].mergedFrom = null;
                 }
             }
         }
@@ -223,22 +239,21 @@ class Game2048 {
                     const next = positions.next;
 
                     // Can merge
-                    if (this.withinBounds(next) && 
-                        this.grid[next.y][next.x] && 
-                        this.grid[next.y][next.x].value === tile.value && 
-                        !this.grid[next.y][next.x].mergedFrom) 
-                    {
+                    if (this.withinBounds(next) &&
+                        this.grid[next.y][next.x] &&
+                        this.grid[next.y][next.x].value === tile.value &&
+                        !this.grid[next.y][next.x].mergedFrom) {
                         const targetTile = this.grid[next.y][next.x];
-                        
+
                         // Move this tile to the merged position
                         this.grid[r][c] = null;
-                        
+
                         // We will remove current tile, update targetTile value
                         const newValue = tile.value * 2;
                         scoreIncrement += newValue;
-                        
+
                         targetTile.mergedFrom = tile;
-                        
+
                         moveQueue.push(() => {
                             tile.x = next.x;
                             tile.y = next.y;
@@ -254,18 +269,18 @@ class Game2048 {
                         });
 
                         boardChanged = true;
-                    } 
+                    }
                     // Can slide
                     else if (positions.farthest.x !== cell.x || positions.farthest.y !== cell.y) {
                         this.grid[r][c] = null;
                         this.grid[positions.farthest.y][positions.farthest.x] = tile;
-                        
+
                         moveQueue.push(() => {
                             tile.x = positions.farthest.x;
                             tile.y = positions.farthest.y;
                             tile.updatePosition();
                         });
-                        
+
                         boardChanged = true;
                     }
                 }
@@ -274,7 +289,7 @@ class Game2048 {
 
         if (boardChanged) {
             this.isMoving = true;
-            
+
             // Execute moves
             moveQueue.forEach(fn => fn());
 
@@ -348,7 +363,7 @@ class Game2048 {
     }
 
     hasWon() {
-        if(this.gameWon) return true;
+        if (this.gameWon) return true;
         for (let r = 0; r < this.gridSize; r++) {
             for (let c = 0; c < this.gridSize; c++) {
                 if (this.grid[r][c] && this.grid[r][c].value >= 2048) {
@@ -363,11 +378,11 @@ class Game2048 {
         for (let r = 0; r < this.gridSize; r++) {
             for (let c = 0; c < this.gridSize; c++) {
                 if (!this.grid[r][c]) return true; // Empty cell
-                
+
                 // Matches neighbor?
                 const val = this.grid[r][c].value;
-                if (c < this.gridSize - 1 && this.grid[r][c+1] && this.grid[r][c+1].value === val) return true;
-                if (r < this.gridSize - 1 && this.grid[r+1][c] && this.grid[r+1][c].value === val) return true;
+                if (c < this.gridSize - 1 && this.grid[r][c + 1] && this.grid[r][c + 1].value === val) return true;
+                if (r < this.gridSize - 1 && this.grid[r + 1][c] && this.grid[r + 1][c].value === val) return true;
             }
         }
         return false;
